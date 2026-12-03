@@ -13,7 +13,7 @@
 
 ### `{ about_me }`
 
-**Hi, I'm Arnab.** Final-year Electronics student. I build ML models and full-stack apps, and fix bugs in AI and cloud-native open source.
+**Hi, I'm Arnab.** Final-year Electronics student. I build AI and full-stack apps, and fix bugs in AI and cloud-native open source.
 
 Currently building *NeetDesk*, a scheduler I share with my friends.
 
