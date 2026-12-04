@@ -25,21 +25,21 @@ Currently building *NeetDesk*, a scheduler I share with my friends.
 
 <!-- Updated every 6 hours by .github/workflows/profile.yml. Don't edit between the markers. -->
 <!-- PRS:START -->
-**19 merged** · **9 in review**
+**20 merged** · **11 in review**
 
 **Recently merged**
 
+- [a2aproject/a2a-python#1585](https://github.com/a2aproject/a2a-python/pull/1585) fix(compat): recognize v0.3 artifact updates that omit kind · merged 2026-12-04
 - [derailed/k9s#4444](https://github.com/derailed/k9s/pull/4444) fix(skins): validate table, xray, yaml and logs skin sections · merged 2026-12-04
 - [tldr-pages/tldr#25763](https://github.com/tldr-pages/tldr/pull/25763) lvscan: replace nonexistent --active/--inactive with --all · merged 2026-12-03
 - [derailed/k9s#4443](https://github.com/derailed/k9s/pull/4443) fix(skins): drop stray colon from addColor in skin schema · merged 2026-12-03
-- [microsoft/vscode-docs#10782](https://github.com/microsoft/vscode-docs/pull/10782) Use the full files.simpleDialog.enable setting name in tips and tricks · merged 2026-11-29
 
 **In review**
 
+- [kubeflow/spark-operator#3350](https://github.com/kubeflow/spark-operator/pull/3350) docs: replace removed operator flags in TTL and quota enforcement guides · opened 2026-12-04
+- [SchemaStore/schemastore#6807](https://github.com/SchemaStore/schemastore/pull/6807) feat(black): add cache-dir and no-cache options · opened 2026-12-04
 - [tldr-pages/tldr#25768](https://github.com/tldr-pages/tldr/pull/25768) systemd-analyze-calendar: add page · opened 2026-12-03
 - [mdn/browser-compat-data#31365](https://github.com/mdn/browser-compat-data/pull/31365) Add release notes link for WebView Android 117 · opened 2026-12-03
-- [mdn/browser-compat-data#31361](https://github.com/mdn/browser-compat-data/pull/31361) Fix WebView Android 103 release notes link · opened 2026-12-03
-- [microsoft/vscode-docs#10818](https://github.com/microsoft/vscode-docs/pull/10818) Update integrated browser send-to-chat settings · opened 2026-12-03
 <!-- PRS:END -->
 
 ---
