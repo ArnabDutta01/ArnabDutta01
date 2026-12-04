@@ -20,9 +20,9 @@ COLS, ROWS = 112, 44          # glyph grid
 CW, CH = 8, 10                # output pixels per cell
 SSX, SSY = 4, 5               # hidden-canvas pixels per cell (same 4:5 shape as an output cell)
 CWID, CHEI = COLS * SSX, ROWS * SSY
-FRAMES, FRAME_MS = 158, 70
-F_EXPL, F_SMOKE, F_FLIP, F_OFF, F_DROP = 81, 89, 97, 108, 122
-F_WINK, F_FADE = 136, 150
+FRAMES, FRAME_MS = 154, 70
+F_EXPL, F_SMOKE, F_FLIP, F_OFF, F_DROP = 81, 89, 97, 105, 119
+F_WINK, F_FADE = 132, 146
 SEED = 7
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
@@ -203,13 +203,16 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
     def poly(layer, pts, v):
         c.draw[layer].polygon(P(pts), fill=v)
 
-    def line(layer, pts, w, v):
-        c.draw[layer].line(P(pts), fill=v, width=max(1, round(w * s)), joint="curve")
+    def line(layer, pts, w, v, sharp=False):
+        c.draw[layer].line(P(pts), fill=v, width=max(1, round(w * s)), joint=None if sharp else "curve")
 
     def ell(layer, x, y, rx, ry, v):
         c.draw[layer].ellipse([cx + (x - rx) * s, cy + (y - ry) * s, cx + (x + rx) * s, cy + (y + ry) * s], fill=v)
 
     skin = 42
+
+    def tri(t, peak):  # straight-sided bump: rises to 1 at `peak`, falls back to 0
+        return t / peak if t < peak else (1 - t) / (1 - peak)
     # jacket, neck, cravat
     poly("body", [(-52, 40), (-42, 24), (-14, 17), (14, 17), (42, 24), (52, 40)], 34)
     for sd in (-1, 1):
@@ -222,16 +225,20 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
     line("body", [(-5, 21), (-2, 30)], 0.7, 40)
     line("body", [(4.5, 21), (1.5, 29)], 0.7, 40)
     line("body", [(-10, 19.4), (10, 19.4)], 0.5, 90)
-    # face: narrow jaw and pointed chin, outlined
-    outline = [(-14.4, -6), (-14.6, -2), (-14.1, 3), (-12.4, 8.5), (-8.4, 13.6), (-3.4, 16.6), (0, 17.2),
-               (3.4, 16.6), (8.4, 13.6), (12.4, 8.5), (14.1, 3), (14.6, -2), (14.4, -6)]
+    # face: straight cheeks, a hard jaw corner, sharp pointed chin
+    outline = [(-14.4, -6), (-14.8, 0.5), (-13.8, 6.0), (-9.6, 11.6), (-2.6, 16.2), (0, 17.8),
+               (2.6, 16.2), (9.6, 11.6), (13.8, 6.0), (14.8, 0.5), (14.4, -6)]
     poly("body", [(-13.8, -20)] + outline + [(13.8, -20)], skin)
-    line("body", outline, 0.75, 215)
+    line("body", outline, 0.75, 215, sharp=True)
+    for sd in (-1, 1):                                                                              # jaw/cheek planes
+        line("body", [(sd * 12.6, 5.4), (sd * 9.2, 10.4)], 0.45, 115, sharp=True)
+        line("body", [(sd * 10.9, 4.6), (sd * 12.9, 3.4)], 0.4, 95, sharp=True)
+    line("body", [(-1.3, 15.0), (1.3, 15.0)], 0.4, 110)                                           # chin
     for sd in (-1, 1):                                                                              # ears
-        line("body", [(sd * 14.4, -1.2), (sd * 16.2, -0.6), (sd * 16.5, 2.6), (sd * 15.2, 5.4), (sd * 13.9, 5.6)], 0.6, 170)
+        line("body", [(sd * 14.5, -1.2), (sd * 16.5, -0.4), (sd * 16.2, 3.2), (sd * 14.6, 5.4)], 0.6, 170, sharp=True)
     for sd in (-1, 1):  # brows: thin, flat, pulled down toward the nose
         dr = 0.7 * wink if sd == 1 else 0.0
-        line("body", [(sd * 2.4, -3.9 + dr), (sd * 7, -4.9 + dr), (sd * 12, -5.2 + dr)], 1.1, 240)
+        line("body", [(sd * 2.2, -3.5 + dr), (sd * 5.0, -4.9 + dr), (sd * 12.2, -5.5 + dr)], 1.1, 240, sharp=True)
     ts = np.linspace(0, 1, 11)
     for sd in (-1, 1):  # eyes: narrow, sharp, half-lidded
         inner, outer = (sd * 2.8, 0.6), (sd * 12.0, -0.3)
@@ -240,8 +247,8 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
         closed = wink if sd == 1 else 0.0
         if closed < 0.75:
             op = 1 - closed / 0.75
-            top = [(x, y - 2.4 * op * math.sin(math.pi * t) ** 0.6) for (x, y), t in zip(base, ts)]
-            bot = [(x, y + 1.4 * op * math.sin(math.pi * t) ** 0.8) for (x, y), t in zip(base, ts)]
+            top = [(x, y - 2.5 * op * tri(t, 0.32) ** 0.8) for (x, y), t in zip(base, ts)]       # angular almond
+            bot = [(x, y + 1.3 * op * tri(t, 0.55)) for (x, y), t in zip(base, ts)]
             poly("body", top + bot[::-1], 0)                                                       # dark eye
             ix, iy = lerp(inner[0], outer[0], 0.42), lerp(inner[1], outer[1], 0.42) - 0.4
             ell("blue", ix, iy, 2.1, 2.1, 255)                                                     # steel-blue iris
@@ -251,13 +258,13 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
                          top + [(outer[0], outer[1] - 3), (inner[0], inner[1] - 3)]):
                 poly("blue", trim, 0)
                 poly("hot", trim, 0)
-            line("body", top + [wing], 1.3, 255)                                                   # heavy upper lid
-            line("body", bot, 0.45, 150)                                                           # lower lid
+            line("body", top + [wing], 1.3, 255, sharp=True)                                       # heavy upper lid
+            line("body", bot, 0.45, 150, sharp=True)                                               # lower lid
         else:
-            line("body", [(x, y + 0.8 * math.sin(math.pi * t)) for (x, y), t in zip(base, ts)] + [wing], 1.3, 255)
+            line("body", [(x, y + 0.8 * tri(t, 0.45)) for (x, y), t in zip(base, ts)] + [wing], 1.3, 255, sharp=True)
         line("body", [(sd * 4.8, 3.0), (sd * 7.8, 3.4), (sd * 10.6, 2.7)], 0.5, 120)               # tired lines
-    line("body", [(0.8, 4.0), (1.7, 7.8), (-0.3, 8.4)], 0.65, 175)                                 # nose
-    line("body", [(-3.4, 11.8), (0, 12.0), (2.6, 11.8 - 0.5 * smirk), (3.9, 11.2 - 1.2 * smirk)], 0.8, 235)  # mouth
+    line("body", [(0.6, 4.0), (2.0, 8.0), (-0.3, 8.4)], 0.65, 175, sharp=True)                     # nose
+    line("body", [(-3.4, 11.8), (2.4, 11.8 - 0.4 * smirk), (3.9, 11.0 - 1.3 * smirk)], 0.8, 235, sharp=True)  # mouth
     # hair: dome, centre-parted curtain bangs ending in points, shaved undercut at the sides
     ell("body", 0, -25, 17.8, 10, 0)
     ell("hair", 0, -25, 17.8, 10, 255)
@@ -485,22 +492,42 @@ def scene(f, rng, state):
         k = f - F_FLIP
         state["smoke_level"] = 0
         rival_down()
-        pose, dy, dx, rot = [("crouch", 0, 0, 0), ("crouch", 2, 0, 0), ("jump", -18, -2, 0), ("tuck", -52, -5, -55),
-                             ("tuck", -80, -8, -125), ("tuck", -98, -11, -195), ("tuck", -108, -14, -265),
-                             ("tuck", -122, -16, -330), ("jump", -165, -18, -360), ("jump", -235, -20, -360),
-                             ("jump", -320, -22, -360)][k]
+        pose, dy, dx, rot = [("crouch", 0, 0, 0), ("crouch", 4, 0, 0), ("jump", -34, -2, 0), ("tuck", -80, -6, -105),
+                             ("tuck", -108, -10, -220), ("tuck", -124, -13, -325), ("jump", -205, -16, -360),
+                             ("jump", -330, -18, -360)][k]
         x, y = HERO_X - 12 + dx, HOME_Y + dy
         hist = state.setdefault("flip", [])
         for age, (gp, gx, gy, gr) in enumerate(reversed(hist[-2:])):  # afterimages
             c.fighter("trail", gp, gx, gy, 1, value=130 - 50 * age, rot=gr)
         img, _ = solo(pose, x, y, 1, rot)
-        c.aura("blue", img, 0.6 if k < 3 else 0.28, f, rng)
+        c.aura("blue", img, (0.5, 1.0, 1.0)[k] if k < 3 else 0.3, f, rng)
         c.fighter("body", pose, x, y, 1, rot=rot)
         hist.append((pose, x, y, rot))
-        if k == 2:
-            spawn(x, HOME_Y, 22, "trail", speed=9, life=10, g=0.35)
-            fx["lift"] = 0.12
-            fx["shake"] = (0, 1)
+        if k == 1:  # wind-up: energy pulled in, the ground glows
+            c.ring("blue", x, HOME_Y, 30, value=220, width=3)
+            for _ in range(12):
+                a = rng.uniform(0, 2 * math.pi)
+                state["parts"].append(dict(x=x + math.cos(a) * 55, y=HOME_Y - 40 + math.sin(a) * 40,
+                                           vx=-math.cos(a) * 14, vy=-math.sin(a) * 10, life=3, layer="blue"))
+            fx["shake"] = (0, rng.choice((-1, 1)))
+        if k == 2:  # launch: ground flare, dust, shockwave
+            c.burst("hot", x, HOME_Y - 6, 46, rays=14, rng=rng)
+            c.draw["hot"].line([(x - 150, HOME_Y - 2), (x + 150, HOME_Y - 2)], fill=240, width=3)
+            spawn(x, HOME_Y, 40, "trail", speed=13, life=12, g=0.35)
+            spawn(x, HOME_Y - 20, 26, "blue", speed=14, life=9)
+            fx["lift"] = 0.22
+            fx["shake"] = (2, rng.choice((-2, 2)))
+            state["launch"] = (x, f)
+        if "launch" in state and 1 <= f - state["launch"][1] <= 4:
+            lx, j = state["launch"][0], f - state["launch"][1]
+            for layer, r0, w0 in (("trail", 34, 7), ("blue", 24, 5)):
+                r = r0 + 34 * j
+                c.draw[layer].ellipse([lx - r, HOME_Y - r * 0.22, lx + r, HOME_Y + r * 0.22], outline=230 - 40 * j,
+                                      width=max(2, w0 - j))
+            hw = 150 - 35 * j
+            c.draw["hot"].line([(lx - hw, HOME_Y - 2), (lx + hw, HOME_Y - 2)], fill=200 - 40 * j, width=2)
+            c.draw["blue"].line([(lx, HOME_Y), (lx, max(0, y - 30))], fill=200 - 40 * j, width=max(2, 10 - 2 * j))
+            fx["shake"] = ((-2, 1), (1, -1), (-1, 1), (1, 0))[j - 1]
         if k >= 2:
             for _ in range(6):  # air rushing past
                 lx, ly = x + rng.uniform(-30, 30), y - 46 + rng.uniform(10, 70)
@@ -526,13 +553,20 @@ def scene(f, rng, state):
 
     else:  # lands right in front of the camera: close-up, a beat, a quick wink
         k = f - F_DROP
-        cy = FACE_Y + ((-230, -125, -45, 10, 4)[k] if k < 5 else 0)
+        cy = FACE_Y + ((-220, -95, 16, 6)[k] if k < 4 else 0)
         rival_down("trail", 120)
-        if k < 3:  # falling: air streaks
-            for _ in range(9):
-                lx = CWID / 2 + rng.uniform(-150, 150)
+        if k < 2:  # falling: air streaks
+            for _ in range(14):
+                lx = CWID / 2 + rng.uniform(-170, 170)
                 ly = rng.uniform(-60, max(-40, cy - 14 * FACE_S))
-                c.draw["trail"].line([(lx, ly), (lx, ly + rng.uniform(50, 130))], fill=170, width=2)
+                c.draw["trail"].line([(lx, ly), (lx, ly + rng.uniform(60, 150))], fill=200, width=2)
+        if 2 <= k <= 4:  # impact lines bursting out from behind him
+            for i in range(28):
+                a = i * 2 * math.pi / 28 + rng.uniform(-0.06, 0.06)
+                r0, r1 = rng.uniform(150, 200), rng.uniform(260, 360)
+                c.draw["trail"].line([(CWID / 2 + math.cos(a) * r0, cy + 40 + math.sin(a) * r0 * 0.7),
+                                      (CWID / 2 + math.cos(a) * r1, cy + 40 + math.sin(a) * r1 * 0.7)],
+                                     fill=230 - 50 * (k - 2), width=3)
         wink = {0: 0.5, 1: 1.0, 2: 1.0, 3: 1.0, 4: 0.5}.get(f - F_WINK, 0.0)
         smirk = min(1.0, max(0.0, (f - F_WINK) / 3))
         draw_face(c, CWID / 2, cy, FACE_S, wink, smirk)
@@ -541,16 +575,31 @@ def scene(f, rng, state):
         tr[np.asarray(sil) > 20] = 0                       # the face is in front of the background
         c.layers["trail"] = Image.fromarray(tr)
         c.draw["trail"] = ImageDraw.Draw(c.layers["trail"])
-        c.aura("blue", sil, 0.85 if k < 6 else 0.4, f, rng, outside=True)
-        if k == 3:  # touchdown
+        c.aura("blue", sil, 1.0 if k < 7 else 0.4, f, rng, outside=True)
+        if k == 2:  # touchdown
             fx["invert"] = True
-            fx["shake"] = (2, 1)
-            for x0 in range(0, CWID, 14):
-                state["parts"].append(dict(x=x0, y=CHEI - 4, vx=rng.uniform(-6, 6), vy=-rng.uniform(2, 7), life=10,
-                                           layer="trail", g=0.4, sz=3))
-        if 4 <= k < 8:
-            fx["shake"] = ((-1, 1), (1, -1), (0, 1), (0, 0))[k - 4]
-            c.ring("trail", CWID / 2, CHEI + 10, 80 + 60 * (k - 3), value=200, width=5)
+            fx["shake"] = (3, 3)
+            for x0 in range(0, CWID, 9):
+                state["parts"].append(dict(x=x0, y=CHEI - 4, vx=rng.uniform(-8, 8), vy=-rng.uniform(3, 9), life=12,
+                                           layer="trail", g=0.45, sz=3))
+            spawn(CWID / 2, CHEI - 10, 40, "hot", speed=18, life=12, g=0.5)
+            spawn(CWID / 2, CHEI - 30, 30, "blue", speed=16, life=10, g=0.3)
+        if 3 <= k < 10:  # shake dies away; ground shockwave and a horizontal flare
+            j = k - 3
+            fx["shake"] = ((-3, -2), (2, 2), (-2, 1), (1, -1), (-1, 1), (1, 0), (0, 0))[j]
+            if j < 5:
+                for layer, r0, w0 in (("trail", 90, 8), ("blue", 70, 6)):
+                    r = r0 + 75 * j
+                    c.draw[layer].ellipse([CWID / 2 - r, CHEI + 4 - r * 0.25, CWID / 2 + r, CHEI + 4 + r * 0.25],
+                                          outline=max(60, 230 - 40 * j), width=max(2, w0 - j))
+                hw = 230 - 40 * j
+                c.draw["hot"].line([(CWID / 2 - hw, CHEI - 6), (CWID / 2 + hw, CHEI - 6)], fill=230 - 40 * j,
+                                   width=max(1, 4 - j))
+                for sx in (-1, 1):  # flares at the ends of the streak
+                    c.burst("hot", CWID / 2 + sx * hw * 0.8, CHEI - 6, 16 - 3 * j, value=210, rays=6, rng=rng)
+            if j == 0:
+                fx["lift"] = 0.25
+                c.burst("hot", CWID / 2, CHEI - 4, 60, rays=16, rng=rng)
         if 1 <= f - F_WINK <= 4:  # a small glint at the winking eye
             c.burst("hot", CWID / 2 + 14.2 * FACE_S, cy - 2.6 * FACE_S, (7, 11, 9, 5)[f - F_WINK - 1], value=230,
                     rays=4, rng=random.Random(3))
