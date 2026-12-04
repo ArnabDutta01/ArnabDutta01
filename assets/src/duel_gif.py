@@ -218,27 +218,28 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
     for sd in (-1, 1):
         line("body", [(sd * 42, 24), (sd * 14, 17)], 0.6, 150)
         line("body", [(sd * 14, 18), (sd * 8.5, 30)], 0.8, 170)                                   # lapels
-    poly("body", [(-6, 10), (6, 10), (6.5, 20), (-6.5, 20)], skin)
+    poly("body", [(-8, 10), (8, 10), (8.6, 20), (-8.6, 20)], skin)                                # thicker neck
     for sd in (-1, 1):
-        line("body", [(sd * 6, 11), (sd * 6.5, 19)], 0.6, 150)
+        line("body", [(sd * 8, 11), (sd * 8.6, 19)], 0.6, 150)
+        line("body", [(sd * 3.5, 16.5), (sd * 6.8, 19.5)], 0.35, 90)                              # neck tendons
     poly("body", [(-9.5, 17), (9.5, 17), (11.5, 21.5), (6, 31), (0, 34), (-6, 31), (-11.5, 21.5)], 235)  # cravat
     line("body", [(-5, 21), (-2, 30)], 0.7, 40)
     line("body", [(4.5, 21), (1.5, 29)], 0.7, 40)
     line("body", [(-10, 19.4), (10, 19.4)], 0.5, 90)
-    # face: straight cheeks, a hard jaw corner, sharp pointed chin
-    outline = [(-14.4, -6), (-14.8, 0.5), (-13.8, 6.0), (-9.6, 11.6), (-2.6, 16.2), (0, 17.8),
-               (2.6, 16.2), (9.6, 11.6), (13.8, 6.0), (14.8, 0.5), (14.4, -6)]
+    # face: straight cheeks dropping to square jaw corners, a strong flat chin, clean-shaven
+    outline = [(-14.4, -6), (-14.8, 0.5), (-14.5, 7.0), (-13.4, 11.2), (-7.2, 15.4), (-3.6, 16.8),
+               (3.6, 16.8), (7.2, 15.4), (13.4, 11.2), (14.5, 7.0), (14.8, 0.5), (14.4, -6)]
     poly("body", [(-13.8, -20)] + outline + [(13.8, -20)], skin)
     line("body", outline, 0.75, 215, sharp=True)
     for sd in (-1, 1):                                                                              # jaw/cheek planes
-        line("body", [(sd * 12.6, 5.4), (sd * 9.2, 10.4)], 0.45, 115, sharp=True)
-        line("body", [(sd * 10.9, 4.6), (sd * 12.9, 3.4)], 0.4, 95, sharp=True)
-    line("body", [(-1.3, 15.0), (1.3, 15.0)], 0.4, 110)                                           # chin
+        line("body", [(sd * 10.8, 4.4), (sd * 12.6, 8.4)], 0.4, 105, sharp=True)              # cheek hollow
+        line("body", [(sd * 12.3, 11.6), (sd * 7.4, 14.6)], 0.45, 120, sharp=True)             # jaw plane
+    line("body", [(-2.0, 14.6), (2.0, 14.6)], 0.4, 100)                                           # under the lip
     for sd in (-1, 1):                                                                              # ears
         line("body", [(sd * 14.5, -1.2), (sd * 16.5, -0.4), (sd * 16.2, 3.2), (sd * 14.6, 5.4)], 0.6, 170, sharp=True)
     for sd in (-1, 1):  # brows: thin, flat, pulled down toward the nose
         dr = 0.7 * wink if sd == 1 else 0.0
-        line("body", [(sd * 2.2, -3.5 + dr), (sd * 5.0, -4.9 + dr), (sd * 12.2, -5.5 + dr)], 1.1, 240, sharp=True)
+        line("body", [(sd * 2.2, -3.5 + dr), (sd * 5.0, -4.9 + dr), (sd * 12.2, -5.5 + dr)], 1.3, 240, sharp=True)
     ts = np.linspace(0, 1, 11)
     for sd in (-1, 1):  # eyes: narrow, sharp, half-lidded
         inner, outer = (sd * 2.8, 0.6), (sd * 12.0, -0.3)
