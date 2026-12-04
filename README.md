@@ -25,7 +25,7 @@ Currently building *NeetDesk*, a scheduler I share with my friends.
 
 <!-- Updated every 6 hours by .github/workflows/profile.yml. Don't edit between the markers. -->
 <!-- PRS:START -->
-**19 merged** across 10 projects · **9 in review**
+**19 merged** · **9 in review**
 
 **Recently merged**
 

@@ -72,11 +72,9 @@ def pr_line(item, when):
 def render_block(merged, open_):
     merged.sort(key=lambda i: i["pull_request"]["merged_at"] or i["closed_at"], reverse=True)
     open_.sort(key=lambda i: i["created_at"], reverse=True)
-    projects = len({repo_of(i) for i in merged})
     lines = [
         START,
-        f"**{len(merged)} merged** across {projects} project{'s' if projects != 1 else ''}"
-        f" · **{len(open_)} in review**",
+        f"**{len(merged)} merged** · **{len(open_)} in review**",
         "",
         "**Recently merged**",
         "",
