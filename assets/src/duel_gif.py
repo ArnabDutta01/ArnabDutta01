@@ -5,7 +5,8 @@ Each frame is drawn as a hidden high-resolution scene (Pillow), averaged down to
 then every cell becomes a glyph (0 1 X > $ / and solid blocks) on a dim dot grid.
 Two original fighters: power-up -> dash -> clash -> rapid teleport exchange -> beam struggle. The blue fighter
 overpowers the clash and knocks the rival out, backflips off the top of the screen, drops back in right in front
-of the camera and winks (close-up face in the style of a stern anime captain: curtain bangs, undercut, cravat).
+of the camera with a big smile and winks (close-up face in the style of a stern anime captain: curtain
+bangs, undercut, cravat), then dashes off the left edge in a white flash with a smear, shockwaves and speed lines.
 
   python3 assets/src/duel_gif.py          # needs Pillow and numpy; writes assets/duel.gif
 """
@@ -20,9 +21,9 @@ COLS, ROWS = 112, 44          # glyph grid
 CW, CH = 8, 10                # output pixels per cell
 SSX, SSY = 4, 5               # hidden-canvas pixels per cell (same 4:5 shape as an output cell)
 CWID, CHEI = COLS * SSX, ROWS * SSY
-FRAMES, FRAME_MS = 154, 70
+FRAMES, FRAME_MS = 160, 70
 F_EXPL, F_SMOKE, F_FLIP, F_OFF, F_DROP = 81, 89, 97, 105, 119
-F_WINK, F_FADE = 132, 146
+F_WINK, F_DASH, F_FADE = 132, 143, 154
 SEED = 7
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
@@ -191,9 +192,9 @@ class Canvas:
 FACE_Y, FACE_S = 80, 6.5      # close-up: eye-line height and pixels per face unit
 
 
-def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
+def draw_face(c, cx, cy, s, wink=0.0):
     """Close-up of the winner, in the style of a stern anime captain: centre-parted curtain bangs over an undercut,
-    narrow half-lidded steel-blue eyes with tired lines under them, flat brows, small mouth, white cravat.
+    narrow half-lidded steel-blue eyes with tired lines under them, flat brows, a closed smile, white cravat.
     Drawn like the fighters: bright strokes on a dim fill. Face units: eye line at y=0, x from the centre.
     The viewer's right eye winks."""
 
@@ -263,8 +264,14 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
             line("body", [(x, y + 0.8 * tri(t, 0.45)) for (x, y), t in zip(base, ts)] + [wing], 1.3, 255, sharp=True)
         line("body", [(sd * 4.8, 3.0), (sd * 7.8, 3.4), (sd * 10.6, 2.7)], 0.5, 120)               # tired lines
     line("body", [(0.6, 4.0), (2.0, 8.0), (-0.3, 8.4)], 0.65, 175, sharp=True)                     # nose
-    line("body", [(-2.9, 11.9), (2.0, 11.9 - 0.2 * smirk), (3.2, 11.5 - 0.6 * smirk)], 0.75, 235, sharp=True)  # mouth
-    line("body", [(-1.2, 13.4), (1.0, 13.4)], 0.4, 120)                                           # lower lip
+    # closed smile: one curved line, a touch higher on the winking side, with creases at the corners
+    L, R = (-6.6, 10.0), (6.8, 9.2)
+    ms = np.linspace(0, 1, 17)
+    smile = [(lerp(L[0], R[0], t), lerp(L[1], R[1], t) + 2.6 * math.sin(math.pi * t)) for t in ms]
+    line("body", smile, 0.85, 240)                                                                 # mouth
+    line("body", [(x, y + 1.6) for x, y in smile[6:11]], 0.4, 120)                                # lower lip
+    for (x, y), sd in ((L, -1), (R, 1)):                                                           # smile creases
+        line("body", [(x + sd * 0.2, y - 1.4), (x + sd * 0.9, y), (x + sd * 0.6, y + 1.4)], 0.45, 170)
     # hair: dome, centre-parted curtain bangs ending in points, shaved undercut at the sides
     ell("body", 0, -25, 17.8, 10, 0)
     ell("hair", 0, -25, 17.8, 10, 255)
@@ -283,6 +290,11 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
         poly("hair", m(sheaf), 255)
         for st in strands:
             line("hair", m(st), 0.45, 120)
+
+
+def face_silhouette(c):
+    """Where the close-up face covers the scene."""
+    return Image.fromarray(np.maximum(np.asarray(c.layers["body"]), np.asarray(c.layers["hair"])))
 
 
 def scene(f, rng, state):
@@ -552,7 +564,7 @@ def scene(f, rng, state):
             if k >= 11:
                 c.burst("hot", gx, gy, 14 + 18 * g, value=200, rays=8, rng=rng)
 
-    else:  # lands right in front of the camera: close-up, a beat, a quick wink
+    elif f < F_DASH:  # lands right in front of the camera: close-up, a beat, a quick wink, smiling all along
         k = f - F_DROP
         cy = FACE_Y + ((-220, -95, 16, 6)[k] if k < 4 else 0)
         rival_down("trail", 120)
@@ -569,9 +581,8 @@ def scene(f, rng, state):
                                       (CWID / 2 + math.cos(a) * r1, cy + 40 + math.sin(a) * r1 * 0.7)],
                                      fill=230 - 50 * (k - 2), width=3)
         wink = {0: 0.5, 1: 1.0, 2: 1.0, 3: 1.0, 4: 0.5}.get(f - F_WINK, 0.0)
-        smirk = min(1.0, max(0.0, (f - F_WINK) / 3))
-        draw_face(c, CWID / 2, cy, FACE_S, wink, smirk)
-        sil = Image.fromarray(np.maximum(np.asarray(c.layers["body"]), np.asarray(c.layers["hair"])))
+        draw_face(c, CWID / 2, cy, FACE_S, wink)
+        sil = face_silhouette(c)
         tr = np.asarray(c.layers["trail"]).copy()
         tr[np.asarray(sil) > 20] = 0                       # the face is in front of the background
         c.layers["trail"] = Image.fromarray(tr)
@@ -604,6 +615,74 @@ def scene(f, rng, state):
         if 1 <= f - F_WINK <= 4:  # a small glint at the winking eye
             c.burst("hot", CWID / 2 + 14.2 * FACE_S, cy - 2.6 * FACE_S, (7, 11, 9, 5)[f - F_WINK - 1], value=230,
                     rays=4, rng=random.Random(3))
+
+    else:  # still smiling, he dashes off the left edge: wind-up, flash and smear, shockwaves, speed lines
+        k = f - F_DASH
+        ox, oy = CWID / 2, FACE_Y + 60                     # where he stood (chest height, for the blast)
+        rival_down("trail", 120)
+
+        def face_sil(x):
+            t = Canvas()
+            draw_face(t, x, FACE_Y, FACE_S)
+            return np.asarray(face_silhouette(t))
+
+        def add(layer, arr):
+            c.layers[layer] = Image.fromarray(np.maximum(np.asarray(c.layers[layer]), arr).astype(np.uint8))
+            c.draw[layer] = ImageDraw.Draw(c.layers[layer])
+
+        if k == 0:  # wind-up: rocks back a little, energy sucked in toward him
+            x = ox + 16
+            draw_face(c, x, FACE_Y, FACE_S)
+            c.aura("blue", Image.fromarray(face_sil(x)), 1.0, f, rng, outside=True)
+            for _ in range(22):
+                a = rng.uniform(0, 2 * math.pi)
+                state["parts"].append(dict(x=x + math.cos(a) * 200, y=oy + math.sin(a) * 110, vx=-math.cos(a) * 40,
+                                           vy=-math.sin(a) * 22, life=3, layer="blue", sz=3))
+            fx["shake"] = (0, 1)
+        elif k == 1:  # launch: he is already at the edge, smeared back across the screen to where he stood
+            x = 40
+            sil = face_sil(x).astype(np.float32)
+            dist = int(ox + 16 - x)
+            smear = np.zeros_like(sil)
+            for d in range(0, dist, 4):
+                smear = np.maximum(smear, shift(sil, 0, d) * (0.95 - 0.55 * d / dist))
+            add("trail", smear)
+            add("blue", smear * 0.55)
+            draw_face(c, x, FACE_Y, FACE_S)
+            c.burst("hot", ox, oy, 110, rays=18, rng=rng)
+            spawn(ox, oy, 60, "hot", speed=22, life=10, g=0.2, sz=3)
+            fx["invert"] = True
+            fx["shake"] = (1, -4)
+        if k >= 1:  # rubble and dust kicked up where he pushed off, blown to the left
+            if k <= 3:
+                for _ in range(26 - 6 * k):
+                    state["parts"].append(dict(x=ox + rng.uniform(-60, 120), y=CHEI - rng.uniform(2, 30),
+                                               vx=-rng.uniform(12, 30), vy=-rng.uniform(1, 6), life=rng.randint(5, 10),
+                                               layer="trail", g=0.5, sz=3))
+        if 2 <= k <= 7:  # he is gone: the smear decays into speed lines, rings spread from the launch point
+            j = k - 2
+            for _ in range(max(0, 34 - 7 * j)):
+                ly = rng.uniform(0, CHEI)
+                lx = rng.uniform(-60, ox + 80 - 40 * j)
+                ln = rng.uniform(120, 320) * (1 - 0.15 * j)
+                c.draw["trail"].line([(lx, ly), (lx + ln, ly)], fill=max(60, 240 - 40 * j), width=2 if j else 3)
+            if j < 2:
+                for _ in range(10 - 5 * j):
+                    ly = rng.uniform(30, CHEI - 20)
+                    c.draw["hot"].line([(0, ly), (rng.uniform(80, 260), ly)], fill=230, width=2)
+            for layer, r0, w0 in (("trail", 70, 9), ("blue", 50, 6), ("hot", 30, 3)):
+                r = r0 + 70 * j
+                c.draw[layer].ellipse([ox - r, oy - r * 0.7, ox + r, oy + r * 0.7], outline=max(50, 235 - 40 * j),
+                                      width=max(1, w0 - j))
+            if j < 3:  # sonic boom where he broke through the left edge
+                for layer, r0 in (("blue", 30), ("hot", 14)):
+                    r = r0 + 45 * j
+                    c.draw[layer].arc([-r * 0.45, FACE_Y + 30 - r, r * 0.45, FACE_Y + 30 + r], -90, 90,
+                                      fill=230 - 50 * j, width=max(2, 7 - 2 * j))
+                c.burst("hot", 0, FACE_Y + 30, 60 - 18 * j, value=230, rays=9, rng=rng)
+            fx["shake"] = ((-3, 3), (2, -2), (-1, 2), (1, -1), (0, 1), (0, 0))[j]
+            if j == 0:
+                fx["lift"] = 0.25
         if f >= F_FADE:
             fx["fade"] = max(0.0, 1 - (f - F_FADE + 1) / (FRAMES - F_FADE))
 
