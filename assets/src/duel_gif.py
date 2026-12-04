@@ -218,28 +218,25 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
     for sd in (-1, 1):
         line("body", [(sd * 42, 24), (sd * 14, 17)], 0.6, 150)
         line("body", [(sd * 14, 18), (sd * 8.5, 30)], 0.8, 170)                                   # lapels
-    poly("body", [(-8, 10), (8, 10), (8.6, 20), (-8.6, 20)], skin)                                # thicker neck
+    poly("body", [(-5.6, 10), (5.6, 10), (6.0, 20), (-6.0, 20)], skin)                            # slim neck
     for sd in (-1, 1):
-        line("body", [(sd * 8, 11), (sd * 8.6, 19)], 0.6, 150)
-        line("body", [(sd * 3.5, 16.5), (sd * 6.8, 19.5)], 0.35, 90)                              # neck tendons
+        line("body", [(sd * 5.6, 12), (sd * 6.0, 19)], 0.6, 150)
     poly("body", [(-9.5, 17), (9.5, 17), (11.5, 21.5), (6, 31), (0, 34), (-6, 31), (-11.5, 21.5)], 235)  # cravat
     line("body", [(-5, 21), (-2, 30)], 0.7, 40)
     line("body", [(4.5, 21), (1.5, 29)], 0.7, 40)
     line("body", [(-10, 19.4), (10, 19.4)], 0.5, 90)
-    # face: straight cheeks dropping to square jaw corners, a strong flat chin, clean-shaven
-    outline = [(-14.4, -6), (-14.8, 0.5), (-14.5, 7.0), (-13.4, 11.2), (-7.2, 15.4), (-3.6, 16.8),
-               (3.6, 16.8), (7.2, 15.4), (13.4, 11.2), (14.5, 7.0), (14.8, 0.5), (14.4, -6)]
+    # face: slim, cheeks straight down to a defined jaw angle, then straight jawlines to a narrow chin
+    outline = [(-13.8, -6), (-14.0, 0.5), (-13.1, 6.4), (-10.6, 11.4), (-2.6, 16.6), (0, 17.0),
+               (2.6, 16.6), (10.6, 11.4), (13.1, 6.4), (14.0, 0.5), (13.8, -6)]
     poly("body", [(-13.8, -20)] + outline + [(13.8, -20)], skin)
     line("body", outline, 0.75, 215, sharp=True)
     for sd in (-1, 1):                                                                              # jaw/cheek planes
-        line("body", [(sd * 10.8, 4.4), (sd * 12.6, 8.4)], 0.4, 105, sharp=True)              # cheek hollow
-        line("body", [(sd * 12.3, 11.6), (sd * 7.4, 14.6)], 0.45, 120, sharp=True)             # jaw plane
-    line("body", [(-2.0, 14.6), (2.0, 14.6)], 0.4, 100)                                           # under the lip
+        line("body", [(sd * 10.6, 4.6), (sd * 12.2, 7.6)], 0.4, 100, sharp=True)              # cheekbone
     for sd in (-1, 1):                                                                              # ears
         line("body", [(sd * 14.5, -1.2), (sd * 16.5, -0.4), (sd * 16.2, 3.2), (sd * 14.6, 5.4)], 0.6, 170, sharp=True)
     for sd in (-1, 1):  # brows: thin, flat, pulled down toward the nose
         dr = 0.7 * wink if sd == 1 else 0.0
-        line("body", [(sd * 2.2, -3.5 + dr), (sd * 5.0, -4.9 + dr), (sd * 12.2, -5.5 + dr)], 1.3, 240, sharp=True)
+        line("body", [(sd * 2.6, -2.9 + dr), (sd * 6.0, -3.9 + dr), (sd * 12.0, -4.3 + dr)], 0.85, 240, sharp=True)
     ts = np.linspace(0, 1, 11)
     for sd in (-1, 1):  # eyes: narrow, sharp, half-lidded
         inner, outer = (sd * 2.8, 0.6), (sd * 12.0, -0.3)
@@ -248,8 +245,8 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
         closed = wink if sd == 1 else 0.0
         if closed < 0.75:
             op = 1 - closed / 0.75
-            top = [(x, y - 2.5 * op * tri(t, 0.32) ** 0.8) for (x, y), t in zip(base, ts)]       # angular almond
-            bot = [(x, y + 1.3 * op * tri(t, 0.55)) for (x, y), t in zip(base, ts)]
+            top = [(x, y - 2.1 * op * tri(t, 0.38) ** 0.8) for (x, y), t in zip(base, ts)]       # heavy-lidded
+            bot = [(x, y + 1.1 * op * tri(t, 0.55)) for (x, y), t in zip(base, ts)]
             poly("body", top + bot[::-1], 0)                                                       # dark eye
             ix, iy = lerp(inner[0], outer[0], 0.42), lerp(inner[1], outer[1], 0.42) - 0.4
             ell("blue", ix, iy, 2.1, 2.1, 255)                                                     # steel-blue iris
@@ -261,20 +258,23 @@ def draw_face(c, cx, cy, s, wink=0.0, smirk=0.0):
                 poly("hot", trim, 0)
             line("body", top + [wing], 1.3, 255, sharp=True)                                       # heavy upper lid
             line("body", bot, 0.45, 150, sharp=True)                                               # lower lid
+            line("body", [(x, y - 1.2) for x, y in top[2:]], 0.4, 130, sharp=True)                # lid crease
         else:
             line("body", [(x, y + 0.8 * tri(t, 0.45)) for (x, y), t in zip(base, ts)] + [wing], 1.3, 255, sharp=True)
         line("body", [(sd * 4.8, 3.0), (sd * 7.8, 3.4), (sd * 10.6, 2.7)], 0.5, 120)               # tired lines
     line("body", [(0.6, 4.0), (2.0, 8.0), (-0.3, 8.4)], 0.65, 175, sharp=True)                     # nose
-    line("body", [(-3.4, 11.8), (2.4, 11.8 - 0.4 * smirk), (3.9, 11.0 - 1.3 * smirk)], 0.8, 235, sharp=True)  # mouth
+    line("body", [(-2.9, 11.9), (2.0, 11.9 - 0.2 * smirk), (3.2, 11.5 - 0.6 * smirk)], 0.75, 235, sharp=True)  # mouth
+    line("body", [(-1.2, 13.4), (1.0, 13.4)], 0.4, 120)                                           # lower lip
     # hair: dome, centre-parted curtain bangs ending in points, shaved undercut at the sides
     ell("body", 0, -25, 17.8, 10, 0)
     ell("hair", 0, -25, 17.8, 10, 255)
-    sheaf = [(-0.4, -30), (-8, -31), (-14.8, -25), (-17.6, -16), (-17.6, -7), (-16, -0.6), (-14.9, -6.6),
-             (-13.4, 1.4), (-12, -6.2), (-9.7, -3.4), (-8.6, -8.4), (-5.4, -6.2), (-4.0, -10.6), (-1.6, -15.5),
-             (-0.4, -21)]
+    sheaf = [(-0.4, -30), (-8, -31), (-14.8, -25), (-17.0, -16), (-16.8, -6), (-15.6, 3.6), (-14.4, -4.4),
+             (-13.6, 3.0), (-12.4, -4.8), (-10.4, -1.8), (-9.4, -6.6), (-6.6, -3.6), (-5.6, -8.4), (-3.4, -1.6),
+             (-3.0, -11.0), (-1.4, -16.0), (-0.4, -21)]
     side = [(-17.6, -7), (-14.6, -4.6), (-14.6, -1.4), (-16.8, -0.8)]
-    strands = [[(-1.6, -24), (-2.4, -15), (-5.4, -6.2)], [(-5, -26), (-7.5, -15), (-9.7, -3.4)],
-               [(-9.5, -25), (-12, -14), (-13.4, 1.4)], [(-13.8, -21), (-15.8, -12), (-16, -0.6)]]
+    strands = [[(-1.6, -24), (-2.6, -14), (-3.4, -1.6)], [(-4, -26), (-5.8, -15), (-6.6, -3.6)],
+               [(-7.5, -26), (-9.4, -14), (-10.4, -1.8)], [(-11, -25), (-13, -12), (-13.6, 3.0)],
+               [(-14.2, -21), (-15.6, -10), (-15.6, 3.6)]]
     for sd in (-1, 1):
         m = lambda pts: [(-sd * x, y) for x, y in pts]  # noqa: E731  (sd=-1 keeps the left side as written)
         poly("body", m(side), 0)
