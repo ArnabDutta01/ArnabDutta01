@@ -25,7 +25,7 @@ Currently building *NeetDesk*, a scheduler I share with my friends.
 
 <!-- Updated every 6 hours by .github/workflows/profile.yml. Don't edit between the markers. -->
 <!-- PRS:START -->
-**22 merged** · **9 in review**
+**22 merged** · **12 in review**
 
 **Recently merged**
 
@@ -36,10 +36,10 @@ Currently building *NeetDesk*, a scheduler I share with my friends.
 
 **In review**
 
+- [pipe-cd/pipecd#7714](https://github.com/pipe-cd/pipecd/pull/7714) fix(pipectl): reject malformed label filters instead of ignoring them · opened 2026-12-04
+- [karmada-io/karmada#8149](https://github.com/karmada-io/karmada/pull/8149) Fix panic when pruning ServiceAccount secrets without a name · opened 2026-12-04
+- [karmada-io/karmada#8146](https://github.com/karmada-io/karmada/pull/8146) Retain member-defaulted storageClassName of PVC when updating · opened 2026-12-04
 - [kubeflow/spark-operator#3350](https://github.com/kubeflow/spark-operator/pull/3350) docs: replace removed operator flags in TTL and quota enforcement guides · opened 2026-12-04
-- [tldr-pages/tldr#25768](https://github.com/tldr-pages/tldr/pull/25768) systemd-analyze-calendar: add page · opened 2026-12-03
-- [mdn/browser-compat-data#31365](https://github.com/mdn/browser-compat-data/pull/31365) Add release notes link for WebView Android 117 · opened 2026-12-03
-- [mdn/browser-compat-data#31361](https://github.com/mdn/browser-compat-data/pull/31361) Fix WebView Android 103 release notes link · opened 2026-12-03
 <!-- PRS:END -->
 
 ---
