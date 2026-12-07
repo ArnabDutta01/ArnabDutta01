@@ -25,14 +25,14 @@ Currently building *NeetDesk*, a scheduler I share with my friends.
 
 <!-- Updated every 6 hours by .github/workflows/profile.yml. Don't edit between the markers. -->
 <!-- PRS:START -->
-**22 merged** · **12 in review**
+**24 merged** · **10 in review**
 
 **Recently merged**
 
+- [mdn/browser-compat-data#31365](https://github.com/mdn/browser-compat-data/pull/31365) Add release notes link for WebView Android 117 · merged 2026-12-07
+- [mdn/browser-compat-data#31361](https://github.com/mdn/browser-compat-data/pull/31361) Fix WebView Android 103 release notes link · merged 2026-12-07
 - [microsoft/vscode-docs#10818](https://github.com/microsoft/vscode-docs/pull/10818) Update integrated browser send-to-chat settings · merged 2026-12-04
 - [SchemaStore/schemastore#6807](https://github.com/SchemaStore/schemastore/pull/6807) feat(black): add cache-dir and no-cache options · merged 2026-12-04
-- [a2aproject/a2a-python#1585](https://github.com/a2aproject/a2a-python/pull/1585) fix(compat): recognize v0.3 artifact updates that omit kind · merged 2026-12-04
-- [derailed/k9s#4444](https://github.com/derailed/k9s/pull/4444) fix(skins): validate table, xray, yaml and logs skin sections · merged 2026-12-04
 
 **In review**
 
