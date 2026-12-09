@@ -25,14 +25,14 @@ Currently building *NeetDesk*, a scheduler I share with my friends.
 
 <!-- Updated every 6 hours by .github/workflows/profile.yml. Don't edit between the markers. -->
 <!-- PRS:START -->
-**24 merged** · **10 in review**
+**25 merged** · **9 in review**
 
 **Recently merged**
 
+- [tldr-pages/tldr#25768](https://github.com/tldr-pages/tldr/pull/25768) systemd-analyze-calendar: add page · merged 2026-12-09
 - [mdn/browser-compat-data#31365](https://github.com/mdn/browser-compat-data/pull/31365) Add release notes link for WebView Android 117 · merged 2026-12-07
 - [mdn/browser-compat-data#31361](https://github.com/mdn/browser-compat-data/pull/31361) Fix WebView Android 103 release notes link · merged 2026-12-07
 - [microsoft/vscode-docs#10818](https://github.com/microsoft/vscode-docs/pull/10818) Update integrated browser send-to-chat settings · merged 2026-12-04
-- [SchemaStore/schemastore#6807](https://github.com/SchemaStore/schemastore/pull/6807) feat(black): add cache-dir and no-cache options · merged 2026-12-04
 
 **In review**
 
