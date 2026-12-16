@@ -25,14 +25,14 @@ Currently building *NeetDesk*, a scheduler I share with my friends.
 
 <!-- Updated every 6 hours by .github/workflows/profile.yml. Don't edit between the markers. -->
 <!-- PRS:START -->
-**26 merged** · **8 in review**
+**27 merged** · **7 in review**
 
 **Recently merged**
 
+- [python/typeshed#16876](https://github.com/python/typeshed/pull/16876) \[google-cloud-ndb\] from\_environment() can return None · merged 2026-12-16
 - [kubeflow/spark-operator#3350](https://github.com/kubeflow/spark-operator/pull/3350) docs: replace removed operator flags in TTL and quota enforcement guides · merged 2026-12-12
 - [tldr-pages/tldr#25768](https://github.com/tldr-pages/tldr/pull/25768) systemd-analyze-calendar: add page · merged 2026-12-09
 - [mdn/browser-compat-data#31365](https://github.com/mdn/browser-compat-data/pull/31365) Add release notes link for WebView Android 117 · merged 2026-12-07
-- [mdn/browser-compat-data#31361](https://github.com/mdn/browser-compat-data/pull/31361) Fix WebView Android 103 release notes link · merged 2026-12-07
 
 **In review**
 
